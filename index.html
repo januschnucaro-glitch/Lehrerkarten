@@ -1,68 +1,4 @@
-<!DOCTYPE html>
-<html lang="de">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lehrerkarte</title>
-<script src="https://cloudflare.com"></script>
-<style>
-*{box-sizing:border-box;font-family:sans-serif}
-body{background:#f0f2f5;margin:0;padding:15px;display:flex;flex-wrap:wrap;gap:20px;justify-content:center}
-.box{background:#fff;padding:15px;border-radius:10px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:8px}
-input{padding:8px;border:1px solid #ccc;border-radius:5px;width:100%}
-.btns{display:flex;gap:8px;margin-top:5px}
-button{padding:10px;border:none;border-radius:5px;font-weight:bold;cursor:pointer;flex:1}
-#download{background:#2563eb;color:#fff}
-#card{position:relative;width:340px;height:465px;background:#e5dec9;border-radius:14px;padding:12px;overflow:hidden}
-#templateImage{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:fill;z-index:1}
-.bg{width:100%;height:100%;background:#f5eedc;border:12px solid #1b3022;border-radius:10px}
-.ov{position:absolute;z-index:2;display:flex;align-items:center}
-#outName{top:9.8%;left:14.5%;width:50%;height:5.5%;font-weight:800;font-size:16px}
-#outHp{top:9.8%;right:13.5%;width:19%;height:5.5%;justify-content:center;font-weight:800;color:#dc2626}
-.pframe{top:17.5%;left:12.6%;width:74.8%;height:41.2%;background:#eee;border:2px solid #222;justify-content:center;overflow:hidden}
-#outPhoto{width:100%;height:100%;object-fit:cover}
-.tbox{left:26.8%;width:60%;height:5.4%;background:#eee;border:2px solid #222;padding:0 6px;font-size:13px;font-weight:600}
-.custom .tbox,.custom .pframe{background:transparent;border:none}
-#out1{top:63.3%;font-weight:800}#out2{top:70.5%}#out3{top:77.7%}#out4{top:84.9%}
-</style>
-</head>
-<body>
-<div class="box">
-  <label>1. Vorlage (2. Bild)<input type="file" id="template" accept="image/*"></label>
-  <label>2. Lehrerfoto<input type="file" id="photo" accept="image/*"></label>
-  <input type="text" id="name" placeholder="Name (Herr Muster)">
-  <input type="text" id="hp" placeholder="KP (100 KP)">
-  <input type="text" id="t1" placeholder="Zeile 1 (Fächer)">
-  <input type="text" id="t2" placeholder="Zeile 2">
-  <input type="text" id="t3" placeholder="Zeile 3">
-  <input type="text" id="t4" placeholder="Zeile 4">
-  <div class="btns">
-    <button type="button" id="download">PNG speichern</button>
-    <button type="button" id="reset">Reset</button>
-  </div>
-</div>
-
-<div id="card">
-  <div class="bg"></div>
-  <img id="templateImage" alt="" hidden>
-  <div id="outName" class="ov">Herr Muster</div>
-  <div id="outHp" class="ov">100 KP</div>
-  <div class="pframe ov"><span id="ph">Kein Foto</span><img id="outPhoto" alt="" hidden></div>
-  <div id="out1" class="tbox ov">Fächer</div>
-  <div id="out2" class="tbox ov">Zeile 2</div>
-  <div id="out3" class="tbox ov">Zeile 3</div>
-  <div id="out4" class="tbox ov">Zeile 4</div>
-</div>
-
-<script>
-const card = document.getElementById('card');
-const tpl = document.getElementById('templateImage');
-
-[['name','outName','Herr Muster'],['hp','outHp','100 KP'],['t1','out1','Fächer'],['t2','out2','Zeile 2'],['t3','out3','Zeile 3'],['t4','out4','Zeile 4']].forEach(f => {
-  document.getElementById(f[0]).oninput = e => document.getElementById(f[1]).textContent = e.target.value || f[2];
-});
-
-<!DOCTYPE html>
+<!DOCT<!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="UTF-8">
@@ -117,10 +53,10 @@ button{padding:10px;border:none;border-radius:5px;font-weight:bold;cursor:pointe
   <div id="out4" class="tbox ov">Zeile 4</div>
 </div>
 
-<script src="https://jsdelivr.net"></script>
 <script>
 const card = document.getElementById('card');
 const tpl = document.getElementById('templateImage');
+const photoImg = document.getElementById('outPhoto');
 
 [['name','outName','Herr Muster'],['hp','outHp','100 KP'],['t1','out1','Fächer'],['t2','out2','Zeile 2'],['t3','out3','Zeile 3'],['t4','out4','Zeile 4']].forEach(f => {
   document.getElementById(f[0]).oninput = e => document.getElementById(f[1]).textContent = e.target.value || f[2];
@@ -134,8 +70,7 @@ function loadImg(file, cb) {
 }
 
 document.getElementById('photo').onchange = e => loadImg(e.target.files[0], src => {
-  const img = document.getElementById('outPhoto');
-  img.src = src; img.hidden = false;
+  photoImg.src = src; photoImg.hidden = false;
   document.getElementById('ph').style.display = 'none';
 });
 
@@ -150,19 +85,107 @@ document.getElementById('reset').onclick = () => {
   document.getElementById('template').value = '';
 };
 
-document.getElementById('download').onclick = async function() {
-  this.disabled = true;
-  try {
-    const c = await html2canvas(card, { scale: 3, backgroundColor: null });
-    const a = document.createElement('a');
-    a.download = 'lehrerkarte.png';
-    a.href = c.toDataURL();
-    a.click();
-  } catch (e) {
-    alert(e.message);
+document.getElementById('download').onclick = function() {
+  const W = 340, H = 465, S = 3;
+  const c = document.createElement('canvas');
+  c.width = W * S;
+  c.height = H * S;
+  const ctx = c.getContext('2d');
+  ctx.scale(S, S);
+
+  // Abgerundete Kartenform zuschneiden
+  ctx.beginPath();
+  ctx.roundRect(0, 0, W, H, 14);
+  ctx.clip();
+
+  const isCustom = card.classList.contains('custom') && !tpl.hidden && tpl.complete && tpl.naturalWidth > 0;
+
+  if (isCustom) {
+    ctx.drawImage(tpl, 0, 0, W, H);
+  } else {
+    // Standard-Hintergrund & Rahmen
+    ctx.fillStyle = '#e5dec9';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#f5eedc';
+    ctx.strokeStyle = '#1b3022';
+    ctx.lineWidth = 12;
+    ctx.beginPath();
+    ctx.roundRect(18, 18, W - 36, H - 36, 10);
+    ctx.fill();
+    ctx.stroke();
   }
-  this.disabled = false;
+
+  // Fotobereich (object-fit: cover nachbilden)
+  const px = W * 0.126, py = H * 0.175, pw = W * 0.748, ph = H * 0.412;
+  if (!isCustom) {
+    ctx.fillStyle = '#eeeeee';
+    ctx.fillRect(px, py, pw, ph);
+    ctx.strokeStyle = '#222222';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(px, py, pw, ph);
+  }
+
+  if (!photoImg.hidden && photoImg.complete && photoImg.naturalWidth > 0) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(px, py, pw, ph);
+    ctx.clip();
+    const ir = photoImg.naturalWidth / photoImg.naturalHeight;
+    const br = pw / ph;
+    let dw = pw, dh = ph, dx = px, dy = py;
+    if (ir > br) { dw = ph * ir; dx = px - (dw - pw) / 2; }
+    else { dh = pw / ir; dy = py - (dh - ph) / 2; }
+    ctx.drawImage(photoImg, dx, dy, dw, dh);
+    ctx.restore();
+  } else if (!isCustom) {
+    ctx.fillStyle = '#000000';
+    ctx.font = '16px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Kein Foto', px + pw / 2, py + ph / 2);
+  }
+
+  // Name & KP
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#000000';
+  ctx.font = '800 16px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(document.getElementById('outName').textContent, W * 0.145, H * (0.098 + 0.055 / 2));
+
+  ctx.fillStyle = '#dc2626';
+  ctx.textAlign = 'center';
+  ctx.fillText(document.getElementById('outHp').textContent, W * (1 - 0.135 - 0.19 / 2), H * (0.098 + 0.055 / 2));
+
+  // Textzeilen 1 bis 4
+  const rows = [
+    { id: 'out1', top: 0.633, weight: '800' },
+    { id: 'out2', top: 0.705, weight: '600' },
+    { id: 'out3', top: 0.777, weight: '600' },
+    { id: 'out4', top: 0.849, weight: '600' }
+  ];
+
+  rows.forEach(r => {
+    const bx = W * 0.268, by = H * r.top, bw = W * 0.60, bh = H * 0.054;
+    if (!isCustom) {
+      ctx.fillStyle = '#eeeeee';
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeStyle = '#222222';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bx, by, bw, bh);
+    }
+    ctx.fillStyle = '#000000';
+    ctx.font = r.weight + ' 13px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(document.getElementById(r.id).textContent, bx + 6, by + bh / 2);
+  });
+
+  // Als PNG herunterladen
+  const a = document.createElement('a');
+  a.download = 'lehrerkarte.png';
+  a.href = c.toDataURL('image/png');
+  a.click();
 };
 </script>
 </body>
 </html>
+
